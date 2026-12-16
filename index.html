@@ -1,0 +1,231 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story · #AproveiNoTEME com o Talks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<style>
+/* Cores do Brandbook 2025 Grupo Talks (mesmas do Portal do Aluno) */
+:root{--red:#F51627;--wine:#A50216;--graphite:#333333}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#0f0f0f;color:#F1F1F1;display:flex;min-height:100vh}
+
+/* ===== Painel de edição ===== */
+.panel{width:340px;flex:none;padding:28px 24px;background:#161616;border-right:1px solid rgba(255,255,255,.08);overflow:auto;height:100vh;position:sticky;top:0}
+.panel h1{font-size:18px;margin:0 0 4px;font-weight:800}
+.panel p.hint{font-size:12.5px;color:#9a9a9a;margin:0 0 22px;line-height:1.5}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:12px;font-weight:600;color:#bdbdbd;margin-bottom:6px;letter-spacing:.02em}
+.field input[type=text]{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:14px}
+.field input[type=text]:focus{outline:2px solid var(--red);outline-offset:1px}
+.field input[type=range]{width:100%;accent-color:var(--red)}
+.seg{display:flex;background:rgba(255,255,255,.06);border-radius:999px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;border-radius:999px;padding:8px 10px;background:transparent;color:#bdbdbd;font:inherit;font-weight:600;font-size:13px;cursor:pointer}
+.seg button.on{background:#F1F1F1;color:#333}
+.file{display:block;padding:12px;border:1.5px dashed rgba(255,255,255,.2);border-radius:12px;text-align:center;font-size:13px;color:#cfcfcf;cursor:pointer}
+.file:hover{border-color:var(--red)}
+.file input{display:none}
+.btn{width:100%;border:0;border-radius:999px;padding:14px;background:var(--red);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer;margin-top:8px;transition:transform .15s,box-shadow .25s}
+.btn:hover{box-shadow:0 10px 26px rgba(245,22,39,.35)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:#F1F1F1;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--red)}
+.check{display:flex;gap:8px;align-items:center;font-size:13px;color:#cfcfcf;cursor:pointer}
+
+/* ===== Área de preview ===== */
+.stage{flex:1;height:100vh;display:grid;place-items:center;padding:24px;overflow:hidden}
+.scaler{transform-origin:top left}
+
+/* ===== O story (1080×1920) ===== */
+.story{
+  width:1080px;height:1920px;position:relative;overflow:hidden;
+  --bg:#161616;--ink:#F1F1F1;--muted:#ABABAB;
+  --glass:rgba(54,54,54,.55);--glass-border:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.22);
+  background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",sans-serif;
+}
+
+/* brilhos de fundo */
+.glow{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none}
+/* posição inicial; o script sorteia uma nova a cada PNG salvo */
+.glow.a{width:820px;height:820px;left:560px;top:-220px;background:rgba(245,22,39,.42)}
+.glow.b{width:760px;height:760px;left:-360px;top:1040px;background:rgba(165,2,22,.38)}
+
+/* pétalas do símbolo Talks como grafismo */
+.petal{position:absolute;background:var(--red);border-radius:50% 0 50% 50%}
+.petal.p1{width:300px;height:300px;right:-110px;top:960px;transform:rotate(-30deg);opacity:.9}
+.petal.p2{width:140px;height:140px;left:-50px;top:470px;transform:rotate(60deg);background:var(--wine);opacity:.85}
+.petal.p3{width:90px;height:90px;left:90px;top:1700px;transform:rotate(15deg);opacity:.7}
+
+/* vidro (liquid glass do portal) */
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
+  box-shadow:inset 0 0 0 1.5px var(--glass-border),inset 0 2px 0 var(--glass-hi),0 20px 50px rgba(0,0,0,.28)}
+
+/* topo */
+.top{position:absolute;left:90px;right:90px;top:265px;display:flex;align-items:center;justify-content:center;z-index:3}
+.top img{height:64px;width:auto;display:block}
+
+/* foto */
+.frame{position:absolute;left:110px;top:400px;width:860px;height:800px;border-radius:64px;padding:16px;z-index:2}
+.photo{width:100%;height:100%;border-radius:50px;overflow:hidden;position:relative;background:#2a2a2a}
+.photo img{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:cover;transform-origin:center}
+.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 62%,rgba(20,0,3,.55) 100%)}
+.badge{position:absolute;left:-26px;top:-26px;z-index:4;background:var(--red);color:#fff;border-radius:999px;padding:18px 30px 18px 20px;display:flex;align-items:center;gap:14px;font-size:30px;font-weight:800;letter-spacing:.08em;box-shadow:0 16px 40px rgba(245,22,39,.45)}
+.badge .ck{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.stamp{position:absolute;right:44px;bottom:40px;z-index:3;color:#fff;font-size:28px;font-weight:600;opacity:.95;display:flex;align-items:center;gap:10px}
+
+/* texto */
+.copy{position:absolute;left:90px;right:90px;top:1258px;z-index:3}
+.tag{font-size:94px;line-height:1;font-weight:800;letter-spacing:-.035em;margin:0}
+.tag .hash{color:var(--red)}
+.tag .accent{color:var(--red)}
+.name-card{margin-top:40px;border-radius:40px;padding:34px 40px;display:flex;align-items:center;gap:28px}
+.name-card .bar{width:10px;align-self:stretch;border-radius:10px;background:var(--red);flex:none}
+.name{font-size:62px;font-weight:800;letter-spacing:-.02em;line-height:1.08;white-space:nowrap}
+.role{font-size:28px;color:var(--muted);font-weight:500;margin-top:10px;line-height:1.35}
+</style>
+</head>
+<body>
+
+<aside class="panel">
+  <h1>Story · Aprovados TEME</h1>
+  <p class="hint">Preencha os dados, troque a foto e baixe o PNG em 1080×1920, pronto para o Instagram.</p>
+
+  <div class="field"><label>Tratamento</label>
+    <div class="seg" id="seg-gen"><button data-v="f" class="on">Dra.</button><button data-v="m">Dr.</button></div></div>
+
+  <div class="field"><label>Nome do(a) aluno(a)</label><input type="text" id="in-name" value="Nome Sobrenome"></div>
+  <div class="field"><label>Linha de apoio</label><input type="text" id="in-role" value="Título de Especialista em Medicina de Emergência"></div>
+
+  <div class="field"><label>Foto</label>
+    <label class="file">Escolher foto…<input type="file" id="in-photo" accept="image/*"></label></div>
+  <div class="field"><label>Zoom da foto</label><input type="range" id="in-zoom" min="100" max="220" value="100"></div>
+  <div class="field"><label>Posição vertical</label><input type="range" id="in-y" min="-30" max="30" value="0"></div>
+  <div class="field"><label>Posição horizontal</label><input type="range" id="in-x" min="-30" max="30" value="0"></div>
+
+  <div class="field"><label class="check"><input type="checkbox" id="in-guides"> Mostrar áreas seguras do Instagram</label></div>
+
+  <button class="btn ghost" id="btn-light">Sortear outra luz</button>
+  <button class="btn" id="btn-dl">Baixar PNG</button>
+  <p class="hint" style="margin-top:12px">A luz vermelha muda de lugar sozinha depois de cada PNG salvo.</p>
+</aside>
+
+<main class="stage" id="stage">
+  <div class="scaler" id="scaler">
+    <div class="story" id="story">
+      <div class="glow a" id="glow-a"></div><div class="glow b" id="glow-b"></div>
+      <div class="petal p2"></div>
+
+      <div class="top">
+        <img id="logo" src="assets/logo-dark.png" alt="Grupo Talks">
+      </div>
+
+      <div class="frame glass">
+        <div class="badge"><span class="ck"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F51627" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="out-badge">APROVADA</span></div>
+        <div class="photo"><img id="out-photo" src="assets/foto-placeholder.svg" alt=""></div>
+      </div>
+      <div class="petal p1"></div>
+
+      <div class="copy">
+        <h2 class="tag"><span class="hash">#</span>Aprovei no TEME<br><span class="accent">com o Talks</span></h2>
+        <div class="name-card glass">
+          <div class="bar"></div>
+          <div style="min-width:0;flex:1">
+            <div class="name" id="out-name">Dra. Nome Sobrenome</div>
+            <div class="role" id="out-role">Título de Especialista em Medicina de Emergência</div>
+          </div>
+        </div>
+      </div>
+      <div class="petal p3"></div>
+
+      <!-- guias de área segura (não saem no PNG) -->
+      <div id="guides" style="display:none">
+        <div style="position:absolute;left:0;right:0;top:0;height:250px;background:rgba(0,180,255,.18);border-bottom:3px dashed #00E9F4;z-index:9"></div>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:250px;background:rgba(0,180,255,.18);border-top:3px dashed #00E9F4;z-index:9"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const st = {gen:'f', name:'Nome Sobrenome', role:'', zoom:100, x:0, y:0};
+
+function fitName(){
+  const el = $('out-name'); let size = 62;
+  el.style.fontSize = size + 'px';
+  while (el.scrollWidth > el.clientWidth && size > 34){ size -= 2; el.style.fontSize = size + 'px'; }
+}
+function render(){
+  const t = st.gen === 'f' ? 'Dra.' : 'Dr.';
+  $('out-name').textContent = (t + ' ' + $('in-name').value.trim()).trim();
+  $('out-role').textContent = $('in-role').value;
+  $('out-badge').textContent = st.gen === 'f' ? 'APROVADA' : 'APROVADO';
+  const z = $('in-zoom').value/100, x = $('in-x').value, y = $('in-y').value;
+  $('out-photo').style.transform = `translate(calc(-50% + ${x}%), calc(-50% + ${y}%)) scale(${z})`;
+  fitName();
+}
+function seg(id, cb){
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    cb(b.dataset.v);
+  });
+}
+seg('seg-gen', v => { st.gen = v; render(); });
+['in-name','in-role','in-zoom','in-x','in-y'].forEach(id => $(id).addEventListener('input', render));
+$('in-guides').addEventListener('change', e => $('guides').style.display = e.target.checked ? 'block' : 'none');
+$('in-photo').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = () => { $('out-photo').src = r.result; }; r.readAsDataURL(f);
+});
+
+function scale(){
+  const s = $('stage'), k = Math.min((s.clientWidth-48)/1080, (s.clientHeight-48)/1920);
+  $('scaler').style.transform = `scale(${k})`;
+  $('scaler').style.width = 1080*k + 'px'; $('scaler').style.height = 1920*k + 'px';
+}
+window.addEventListener('resize', scale); scale();
+
+$('btn-dl').addEventListener('click', async () => {
+  const g = $('guides').style.display; $('guides').style.display = 'none';
+  const sc = $('scaler').style.transform; $('scaler').style.transform = 'none';
+  try{
+    const url = await htmlToImage.toPng($('story'), {width:1080, height:1920, pixelRatio:1, cacheBust:true});
+    const a = document.createElement('a');
+    const slug = $('in-name').value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    a.download = `aprovei-teme-${slug || 'aluno'}.png`; a.href = url; a.click();
+    shuffleLight(); // o próximo PNG sai com a luz em outro lugar
+  } finally { $('scaler').style.transform = sc; $('guides').style.display = g; }
+});
+
+/* Luz vermelha: sorteia posição, tamanho e intensidade das duas manchas.
+   A principal fica na metade de cima e a de apoio na de baixo, em lados opostos,
+   para o fundo nunca ficar todo vermelho nem todo apagado. */
+const rnd = (min, max) => min + Math.random() * (max - min);
+function placeGlow(el, size, cx, cy, rgb, alpha){
+  Object.assign(el.style, {
+    width: size + 'px', height: size + 'px',
+    left: (cx - size / 2) + 'px', top: (cy - size / 2) + 'px',
+    background: `rgba(${rgb},${alpha.toFixed(2)})`
+  });
+}
+let lastSide = null;
+function shuffleLight(){
+  let side = Math.random() < .5 ? 'left' : 'right';
+  if (side === lastSide && Math.random() < .6) side = side === 'left' ? 'right' : 'left'; // evita repetir muito
+  lastSide = side;
+  const edge = s => s === 'left' ? rnd(-160, 140) : rnd(940, 1240);
+  const other = side === 'left' ? 'right' : 'left';
+  placeGlow($('glow-a'), rnd(760, 980), edge(side),  rnd(-100, 1000), '245,22,39', rnd(.40, .56));
+  placeGlow($('glow-b'), rnd(660, 880), edge(other), rnd(1000, 1860), '165,2,22',  rnd(.32, .48));
+}
+$('btn-light').addEventListener('click', shuffleLight);
+
+shuffleLight();
+document.fonts.ready.then(render); render();
+</script>
+</body>
+</html>

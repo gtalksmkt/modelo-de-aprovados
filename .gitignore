@@ -1,0 +1,5 @@
+.claude/
+*.png
+!assets/*.png
+Thumbs.db
+desktop.ini
